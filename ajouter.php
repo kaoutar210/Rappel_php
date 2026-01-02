@@ -1,28 +1,38 @@
 <?php
 require_once('../db.php');
-require_once('../classes/Projet.php');
+require_once('../classes/Developer.php');
 
-$projet = new Projet($pdo);
+$developer = new Developer($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $titre = $_POST['titre'] ?? '';
-    $description = $_POST['description'] ?? '';
+    $nom = $_POST['nom'] ?? '';
+    $email = $_POST['email'] ?? '';
+    $image = null;
 
-    $projet->ajouter($titre, $description);
+    if (!empty($_FILES['image']['name'])) {
+        $imageName = time().'_'.$_FILES['image']['name'];
+        move_uploaded_file($_FILES['image']['tmp_name'], '../uploads/'.$imageName);
+        $image = $imageName;
+    }
 
+    $developer->ajouter($nom, $email, $image);
     header("Location: lister.php");
     exit();
 }
 ?>
 
-<h2>Ajouter un projet</h2>
-<form method="post">
-    <label>Titre :</label><br>
-    <input type="text" name="titre" required><br><br>
+<h2>Ajouter un développeur</h2>
 
-    <label>Description :</label><br>
-    <textarea name="description"></textarea><br><br>
+<form method="post" enctype="multipart/form-data">
+    <label>Nom :</label><br>
+    <input type="text" name="nom" required><br><br>
 
-    <button type="submit">Ajouter</button>
-    <a href="lister.php">Annuler</a>
+    <label>Email :</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <label>Image :</label><br>
+    <input type="file" name="image"><br><br>
+
+    <button type="submit" class="btn btn-success">Ajouter</button>
+    <a href="lister.php" class="btn btn-secondary">Annuler</a>
 </form>
